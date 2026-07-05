@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Atomicboyz 57 — Game Vault</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+:root{
+  --bg: #0B0B0D;
+  --panel: #0F0F12;
+  --panel-raised: #16161A;
+  --border: rgba(255,215,140,0.06);
+  --text: #F6F5F3;
+  --text-dim: #CFC8BF;
+  --gold: #D4AF37;
+  --gold-dim: #b18f2a;
+  --accent: #FFFFFF;
+  --radius-md: 12px;
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+html{height:100%}
+body{min-height:100vh;background:linear-gradient(180deg,#060606 0%, #0b0b0d 100%);color:var(--text);font-family:"Space Grotesk",system-ui,Segoe UI,Roboto,Arial,sans-serif;}
+
+/* layout */
+.navbar{position:sticky;top:0;background:transparent;padding:18px 20px;border-bottom:1px solid rgba(255,255,255,0.03);backdrop-filter:blur(6px);}
+.nav-inner{max-width:1180px;margin:0 auto;display:flex;align-items:center;justify-content:space-between}
+.brand{display:flex;gap:10px;align-items:center}
+.brand-atom{color:var(--gold);font-weight:700}
+.brand-text{font-weight:700}
+.nav-links{display:flex;gap:18px;align-items:center}
+.nav-count{font-family:"IBM Plex Mono",monospace;color:var(--text-dim)}
+
+.hero{min-height:70vh;display:flex;align-items:center;justify-content:center;padding:60px 18px;position:relative}
+.hero-content{text-align:center;z-index:2}
+.hero-eyebrow{font-family:"IBM Plex Mono",monospace;color:var(--gold);letter-spacing:0.12em;margin-bottom:12px}
+.hero-title{font-size:clamp(2rem,5vw,3.4rem);line-height:1.02;font-weight:700;margin-bottom:14px;color:var(--accent)}
+.hero-sub{color:var(--text-dim);max-width:640px;margin:0 auto 18px}
+.hero-cta{display:inline-block;background:linear-gradient(90deg,var(--gold),#FFD966);color:#081012;padding:12px 22px;border-radius:999px;font-weight:700}
+
+main{max-width:1180px;margin:0 auto;padding:28px}
+.section-head{max-width:640px;margin-bottom:18px}
+.section-tag{font-family:"IBM Plex Mono",monospace;color:var(--gold);background:transparent;padding:6px 10px;border-radius:6px}
+
+/* dropzone */
+.dropzone{border:1px dashed rgba(255,255,255,0.04);padding:28px;border-radius:14px;background:linear-gradient(180deg,rgba(255,255,255,0.01),transparent);cursor:pointer}
+.dropzone.dragover{border-color:var(--gold)}
+.dropzone-title{font-weight:600}
+.dropzone-sub{color:var(--text-dim)}
+
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+.field label{font-size:0.85rem;color:var(--text-dim);font-family:"IBM Plex Mono",monospace}
+.field input{background:var(--panel);border:1px solid rgba(255,255,255,0.03);padding:10px;border-radius:8px;color:var(--text)}
+
+.progress-track{height:8px;background:rgba(255,255,255,0.02);border-radius:20px;overflow:hidden}
+.progress-fill{height:100%;width:0;background:linear-gradient(90deg,var(--gold-dim),var(--gold))}
+
+.submit-btn{margin-top:12px;background:linear-gradient(90deg,var(--gold),#FFD966);color:#071217;padding:12px;border-radius:12px;border:none;font-weight:700}
+
+.filter-bar{display:flex;gap:10px;align-items:center;margin:18px 0}
+.filter-chip{background:var(--panel);padding:8px 14px;border-radius:999px;border:1px solid rgba(255,255,255,0.02)}
+.filter-chip.active{background:linear-gradient(90deg,var(--gold-dim),var(--gold));color:#071217}
+.search-input{margin-left:auto;padding:8px 12px;border-radius:999px;border:1px solid rgba(255,255,255,0.03);background:var(--panel);color:var(--text)}
+
+.game-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:18px}
+.game-card{background:linear-gradient(180deg,rgba(255,255,255,0.02),transparent);border-radius:14px;border:1px solid rgba(255,255,255,0.03);overflow:hidden;transform-style:preserve-3d;transition:transform 0.25s ease,box-shadow 0.25s}
+.game-card:hover{transform:translateY(-6px) translateZ(6px);box-shadow:0 14px 40px rgba(0,0,0,0.6)}
+.card-art{aspect-ratio:16/10;background:linear-gradient(180deg,rgba(0,0,0,0.25),transparent);position:relative;overflow:hidden}
+.card-art canvas{width:100%;height:100%;display:block}
+.card-badge{position:absolute;left:12px;top:12px;padding:6px 10px;border-radius:8px;font-family:"IBM Plex Mono",monospace;font-weight:700;background:linear-gradient(90deg,var(--gold-dim),var(--gold));color:#071217}
+.card-body{padding:14px}
+.card-title{font-weight:700}
+.card-desc{color:var(--text-dim);margin-top:8px}
+.card-meta{display:flex;justify-content:space-between;margin-top:12px;font-family:"IBM Plex Mono",monospace;color:var(--text-dim)}
+.card-actions{display:flex;gap:8px;margin-top:12px}
+.btn-download{flex:1;padding:10px;border-radius:10px;background:linear-gradient(90deg,var(--gold-dim),var(--gold));border:none;color:#071217;font-weight:700}
+.btn-remove{padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,0.03);background:transparent;color:var(--text-dim)}
+
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:var(--panel);padding:12px 18px;border-radius:999px;border:1px solid rgba(255,255,255,0.03)}
+
+@media (max-width:720px){.field-row{grid-template-columns:1fr}.hero-title{font-size:2rem}.nav-links a{display:none}}
+/* modal */
+.modal{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(2,2,2,0.6);z-index:200}
+.modal-panel{background:var(--panel);border-radius:14px;padding:20px;min-width:320px;max-width:420px;border:1px solid rgba(255,255,255,0.03)}
+.modal-close{position:absolute;right:14px;top:12px;background:transparent;border:none;color:var(--text-dim);font-size:1rem}
+.modal-panel h3{margin:0 0 12px;font-size:1.05rem}
+.auth-forms label{display:block;font-size:0.85rem;color:var(--text-dim);margin-top:8px}
+.auth-forms input{width:100%;padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,0.03);background:var(--panel-raised);color:var(--text);margin-top:6px}
+.otp-area input{font-family:inherit}
+.captcha-box{margin-top:10px;padding:10px;border:1px solid rgba(255,215,140,0.14);border-radius:10px;background:rgba(255,255,255,0.03)}
+.captcha-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.captcha-question{font-family:"IBM Plex Mono",monospace;color:var(--gold);font-weight:600}
+.captcha-input{max-width:90px;padding:8px;border-radius:8px;border:1px solid rgba(255,255,255,0.03);background:var(--panel-raised);color:var(--text)}
+  </style>
+</head>
+<body>
+
+<div class="grain"></div>
+
+<nav class="navbar">
+  <div class="nav-inner">
+    <div class="brand">
+      <span class="brand-atom">⚛</span>
+      <span class="brand-text">ATOMICBOYZ<span class="brand-57">57</span></span>
+    </div>
+    <div class="nav-links">
+      <a href="#vault">Vault</a>
+      <a href="#upload">Upload</a>
+      <span class="nav-count" id="navCount">0 games stored</span>
+    </div>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="orbit-field" aria-hidden="true">
+    <div class="orbit orbit-1"><span class="electron"></span></div>
+    <div class="orbit orbit-2"><span class="electron"></span></div>
+    <div class="orbit orbit-3"><span class="electron"></span></div>
+    <div class="nucleus"></div>
+  </div>
+  <div class="hero-content">
+    <p class="hero-eyebrow">/// APK &amp; EXE GAME REPOSITORY</p>
+    <h1 class="hero-title">Split the atom.<br>Ship the game.</h1>
+    <p class="hero-sub">Upload your builds. Play what's real. No stock icons, no filler — every card on this page is generated straight from the file you drop in.</p>
+    <a href="#upload" class="hero-cta">Start an upload ↓</a>
+  </div>
+</header>
+
+<main>
+
+  <section class="upload-section" id="upload">
+    <div class="section-head">
+      <span class="section-tag">01</span>
+      <h2>Load into the reactor</h2>
+      <p>Accepts <code>.apk</code> and <code>.exe</code> only. Max 5GB per file, stored right here in your browser's vault.</p>
+    </div>
+
+    <form id="uploadForm" class="reactor-slot" novalidate>
+      <input type="file" id="fileInput" accept=".apk,.exe" hidden />
+
+      <div class="dropzone" id="dropzone">
+        <div class="dropzone-core">
+          <svg class="dropzone-icon" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="32" cy="32" r="30" stroke="currentColor" stroke-width="1.5" stroke-dasharray="4 6"/>
+            <path d="M32 20V40M32 20L24 28M32 20L40 28" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M20 44H44" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+          </svg>
+          <p class="dropzone-title">Drop your .apk or .exe here</p>
+          <p class="dropzone-sub">or click to browse your files</p>
+        </div>
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label for="gameTitle">Game name</label>
+          <input type="text" id="gameTitle" placeholder="e.g. Reactor Runner" maxlength="60" required>
+        </div>
+        <div class="field">
+          <label for="gameDesc">Short description</label>
+          <input type="text" id="gameDesc" placeholder="One line about the game" maxlength="120">
+        </div>
+      </div>
+
+      <div class="selected-file" id="selectedFileBar" hidden>
+        <span class="sf-ext" id="sfExt">APK</span>
+        <div class="sf-info">
+          <span class="sf-name" id="sfName">—</span>
+          <span class="sf-size" id="sfSize">—</span>
+        </div>
+        <button type="button" class="sf-clear" id="sfClear" aria-label="Remove file">✕</button>
+      </div>
+
+      <div class="progress-track" id="progressTrack" hidden>
+        <div class="progress-fill" id="progressFill"></div>
+        <span class="progress-label" id="progressLabel">0%</span>
+      </div>
+
+      <button type="submit" class="submit-btn" id="submitBtn" disabled>
+        <span>Add to vault</span>
+      </button>
+      <p class="form-msg" id="formMsg" role="status"></p>
+    </form>
+  </section>
+
+  <section class="vault-section" id="vault">
+    <div class="section-head">
+      <span class="section-tag">02</span>
+      <h2>The vault</h2>
+      <p>Every game below was uploaded by a real person and rendered from a real file. Nothing here is placeholder art.</p>
+    </div>
+
+    <div class="filter-bar">
+      <button class="filter-chip active" data-filter="all">All builds</button>
+      <button class="filter-chip" data-filter="apk">APK</button>
+      <button class="filter-chip" data-filter="exe">EXE</button>
+      <input type="search" id="searchInput" class="search-input" placeholder="Search vault…">
+    </div>
+
+    <div class="game-grid" id="gameGrid">
+      <!-- game cards injected by app.js -->
+    </div>
+
+    <div class="empty-state" id="emptyState">
+      <div class="empty-atom">⚛</div>
+      <h3>Vault's empty</h3>
+      <p>Nothing's been split yet. Upload the first game above and it'll land right here.</p>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <span class="brand-text small">ATOMICBOYZ<span class="brand-57">57</span></span>
+    <span class="footer-note">Files are stored locally in this browser. Clearing site data clears the vault. See the notice below for making this persist for real visitors.</span>
+  </div>
+</footer>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ATOMICBOYZ 57 — inlined app.js
+   Uses IndexedDB to store file blobs (supports large files)
+*/
+
+const MAX_FILE_MB = 5120; // 5GB
+let vault = []; // metadata entries (no large data URLs)
+let activeFilter = "all";
+let searchTerm = "";
+let pendingFile = null; // {file, ext}
+
+const DB_NAME = 'atomicboyz57_db';
+const DB_VERSION = 1;
+
+const $ = (sel) => document.querySelector(sel);
+const $$ = (sel) => document.querySelectorAll(sel);
+
+function openDB(){
+  return new Promise((resolve,reject)=>{
+    const req = indexedDB.open(DB_NAME, DB_VERSION);
+    req.onupgradeneeded = ()=>{
+      const db = req.result;
+      if(!db.objectStoreNames.contains('games')) db.createObjectStore('games', { keyPath: 'id' });
+      if(!db.objectStoreNames.contains('fileblobs')) db.createObjectStore('fileblobs');
+      if(!db.objectStoreNames.contains('users')) db.createObjectStore('users', { keyPath: 'id', autoIncrement: false });
+      if(!db.objectStoreNames.contains('otps')) db.createObjectStore('otps', { keyPath: 'id' });
+    };
+    req.onsuccess = ()=> resolve(req.result);
+    req.onerror = ()=> reject(req.error);
+  });
+}
+
+function txComplete(tx){
+  return new Promise((resolve,reject)=>{
+    tx.oncomplete = ()=> resolve();
+    tx.onerror = ()=> reject(tx.error || new Error('Transaction failed'));
+  });
+}
+
+async function saveEntryToDB(entry, file){
+  const db = await openDB();
+  const tx = db.transaction(['games','fileblobs'],'readwrite');
+  tx.objectStore('games').put(entry);
+  tx.objectStore('fileblobs').put(file, entry.id);
+  await txComplete(tx);
+}
+
+async function loadAllFromDB(){
+  const db = await openDB();
+  const tx = db.transaction(['games','fileblobs'],'readonly');
+  const gamesReq = tx.objectStore('games').getAll();
+  const games = await new Promise((res,rej)=>{ gamesReq.onsuccess = ()=> res(gamesReq.result); gamesReq.onerror = ()=> rej(gamesReq.error); });
+  for(const g of games){
+    const blobReq = tx.objectStore('fileblobs').get(g.id);
+    g._blob = await new Promise((res,rej)=>{ blobReq.onsuccess = ()=> res(blobReq.result); blobReq.onerror = ()=> rej(blobReq.error); });
+    g.fileDataUrl = g._blob ? URL.createObjectURL(g._blob) : null;
+  }
+  return games.sort((a,b)=>b.added - a.added);
+}
+
+async function removeFromDB(id){
+  const db = await openDB();
+  const tx = db.transaction(['games','fileblobs'],'readwrite');
+  tx.objectStore('games').delete(id);
+  tx.objectStore('fileblobs').delete(id);
+  await txComplete(tx);
+}
+
+/* helpers */
+function formatBytes(bytes){
+  if(bytes === 0) return "0 B";
+  const k = 1024;
+  const sizes = ["B","KB","MB","GB","TB"];
+  const i = Math.floor(Math.log(bytes)/Math.log(k));
+  return `${parseFloat((bytes/Math.pow(k,i)).toFixed(1))} ${sizes[i]}`;
+}
+function extOf(filename){ const m = filename.match(/\.([a-zA-Z0-9]+)$/); return m ? m[1].toLowerCase() : ""; }
+function uid(){ return "g_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2,8); }
+function showToast(msg, isError=false){ const t = $("#toast"); t.textContent = msg; t.classList.toggle("error", isError); t.classList.add("show"); clearTimeout(showToast._timer); showToast._timer = setTimeout(()=> t.classList.remove("show"), 2600); }
+
+/* hashing + art */
+async function hashFileBytes(file){
+  const sampleSize = 65536;
+  const chunks = [];
+  const size = file.size;
+  const readSlice = (start,end) => file.slice(start,end).arrayBuffer();
+  chunks.push(await readSlice(0, Math.min(sampleSize, size)));
+  if(size > sampleSize*2){ const mid = Math.floor(size/2); chunks.push(await readSlice(mid, mid + sampleSize)); }
+  if(size > sampleSize){ chunks.push(await readSlice(Math.max(0,size-sampleSize), size)); }
+  const digest = await crypto.subtle.digest("SHA-256", concatBuffers(chunks));
+  const bytes = new Uint8Array(digest);
+  let seed = 0;
+  for(let i=0;i<bytes.length;i++){ seed = (seed * 31 + bytes[i]) >>> 0; }
+  return { seed, hex: [...bytes].map(b=>b.toString(16).padStart(2,"0")).join("").slice(0,16) };
+}
+function concatBuffers(buffers){ const total = buffers.reduce((a,b)=>a+b.byteLength,0); const out = new Uint8Array(total); let offset = 0; for(const b of buffers){ out.set(new Uint8Array(b), offset); offset += b.byteLength; } return out.buffer; }
+function mulberry32(a){ return function(){ a |= 0; a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+function renderArtToCanvas(canvas, seed, ext){ const rand = mulberry32(seed); const w = canvas.width, h = canvas.height; const ctx = canvas.getContext("2d"); const hue = Math.floor(rand()*360); const isExe = ext === "exe"; const accentHue = isExe ? (hue % 40) + 340 : (hue % 60) + 120; const g = ctx.createLinearGradient(0,0,w,h); g.addColorStop(0, `hsl(${hue}, 35%, 10%)`); g.addColorStop(1, `hsl(${(hue+40)%360}, 40%, 6%)`); ctx.fillStyle = g; ctx.fillRect(0,0,w,h); const cx = w/2, cy = h/2; const ringCount = 2 + Math.floor(rand()*3); for(let i=0;i<ringCount;i++){ const radius = 20 + rand()* (Math.min(w,h)/2 - 20); const rot = rand()*Math.PI*2; const squish = 0.3 + rand()*0.5; ctx.save(); ctx.translate(cx,cy); ctx.rotate(rot); ctx.scale(1, squish); ctx.beginPath(); ctx.arc(0,0,radius,0,Math.PI*2); ctx.strokeStyle = `hsla(${accentHue}, 90%, 65%, ${0.25 + rand()*0.35})`; ctx.lineWidth = 1.4; ctx.stroke(); const edot = rand()*Math.PI*2; ctx.beginPath(); ctx.arc(Math.cos(edot)*radius, Math.sin(edot)*radius, 3.2, 0, Math.PI*2); ctx.fillStyle = `hsl(${accentHue}, 95%, 68%)`; ctx.shadowColor = `hsl(${accentHue}, 95%, 60%)`; ctx.shadowBlur = 10; ctx.fill(); ctx.shadowBlur = 0; ctx.restore(); } ctx.beginPath(); ctx.arc(cx,cy, 6 + rand()*5, 0, Math.PI*2); ctx.fillStyle = `hsl(${accentHue}, 100%, 72%)`; ctx.shadowColor = `hsl(${accentHue}, 100%, 60%)`; ctx.shadowBlur = 22; ctx.fill(); ctx.shadowBlur = 0; for(let i=0;i<40;i++){ const x = rand()*w, y = rand()*h; ctx.fillStyle = `hsla(${accentHue}, 80%, 70%, ${rand()*0.15})`; ctx.fillRect(x,y, 1.5, 1.5); } }
+
+/* upload UI */
+function initUploadUI(){
+  const dropzone = $("#dropzone");
+  const fileInput = $("#fileInput");
+  const form = $("#uploadForm");
+  const sfClear = $("#sfClear");
+
+  dropzone.addEventListener("click", ()=> fileInput.click());
+  dropzone.addEventListener("dragover", (e)=>{ e.preventDefault(); dropzone.classList.add("dragover"); });
+  dropzone.addEventListener("dragleave", ()=> dropzone.classList.remove("dragover"));
+  dropzone.addEventListener("drop", (e)=>{ e.preventDefault(); dropzone.classList.remove("dragover"); if(e.dataTransfer.files.length) handleFileSelect(e.dataTransfer.files[0]); });
+  fileInput.addEventListener("change", (e)=>{ if(e.target.files.length) handleFileSelect(e.target.files[0]); });
+
+  sfClear.addEventListener("click", ()=>{ pendingFile = null; fileInput.value = ""; $("#selectedFileBar").hidden = true; updateSubmitState(); });
+  $("#gameTitle").addEventListener("input", updateSubmitState);
+  form.addEventListener("submit", handleSubmit);
+}
+
+function handleFileSelect(file){
+  const ext = extOf(file.name);
+  if(ext !== "apk" && ext !== "exe"){ showFormMsg("Only .apk and .exe files are accepted.", true); return; }
+  if(file.size > MAX_FILE_MB * 1024 * 1024){ showFormMsg(`File exceeds the ${MAX_FILE_MB}MB limit.`, true); return; }
+  pendingFile = { file, ext };
+  $("#sfExt").textContent = ext.toUpperCase();
+  $("#sfExt").classList.toggle("exe", ext === "exe");
+  $("#sfName").textContent = file.name;
+  $("#sfSize").textContent = formatBytes(file.size);
+  $("#selectedFileBar").hidden = false;
+  showFormMsg("");
+  const titleInput = $("#gameTitle");
+  if(!titleInput.value.trim()){ titleInput.value = file.name.replace(/\.(apk|exe)$/i, "").replace(/[_-]+/g," ").trim(); }
+  updateSubmitState();
+}
+function updateSubmitState(){ const title = $("#gameTitle").value.trim(); $("#submitBtn").disabled = !(pendingFile && title.length > 0); }
+function showFormMsg(msg, isError=false){ const el = $("#formMsg"); el.textContent = msg; el.className = "form-msg" + (isError ? " error" : msg ? " success" : ""); }
+
+async function handleSubmit(e){
+  e.preventDefault(); if(!pendingFile) return;
+  const title = $("#gameTitle").value.trim(); const desc = $("#gameDesc").value.trim(); const { file, ext } = pendingFile;
+  $("#submitBtn").disabled = true; const track = $("#progressTrack"); const fill = $("#progressFill"); const label = $("#progressLabel"); track.hidden = false; fill.style.width = "10%"; label.textContent = "Saving...";
+  try{
+    const { seed } = await hashFileBytes(file);
+    const entry = { id: uid(), title, desc: desc || "No description provided.", ext, size: file.size, fileName: file.name, artSeed: seed, added: Date.now() };
+    await saveEntryToDB(entry, file);
+    entry.fileDataUrl = URL.createObjectURL(file);
+    vault.unshift(entry);
+    renderGrid(); updateNavCount(); showToast(`"${title}" added to the vault.`); resetForm();
+  }catch(err){ console.error(err); showFormMsg("Something went wrong saving that file. Try again.", true); }
+  finally{ track.hidden = true; }
+}
+
+function resetForm(){ pendingFile = null; $("#uploadForm").reset(); $("#selectedFileBar").hidden = true; $("#submitBtn").disabled = true; }
+
+function renderGrid(){ const grid = $("#gameGrid"); const empty = $("#emptyState"); let list = vault.filter(g=>{ if(activeFilter !== "all" && g.ext !== activeFilter) return false; if(searchTerm && !(`${g.title} ${g.desc}`.toLowerCase().includes(searchTerm))) return false; return true; }); grid.innerHTML = ""; if(list.length === 0){ empty.classList.add("show"); return; } empty.classList.remove("show"); for(const g of list){ grid.appendChild(buildCard(g)); } }
+
+function buildCard(g){
+  const card = document.createElement("article");
+  card.className = "game-card";
+  const art = document.createElement("div"); art.className = "card-art";
+  const badge = document.createElement("span"); badge.className = `card-badge ${g.ext}`;
+  badge.textContent = g.ext.toUpperCase(); art.appendChild(badge);
+  const genWrap = document.createElement("div"); genWrap.className = "art-generating";
+  genWrap.innerHTML = `<div class="mini-orbit"></div><span>RENDERING FROM FILE…</span>`;
+  art.appendChild(genWrap);
+  card.appendChild(art);
+
+  const body = document.createElement("div");
+  body.className = "card-body";
+  body.innerHTML = `
+    <h3 class="card-title"></h3>
+    <p class="card-desc"></p>
+    <div class="card-meta">
+      <span class="meta-size"></span>
+      <span class="meta-date"></span>
+    </div>
+    <div class="card-actions">
+      <button class="btn-download" type="button">Download</button>
+      <button class="btn-remove" type="button" aria-label="Remove from vault">✕</button>
+    </div>
+  `;
+  body.querySelector(".card-title").textContent = g.title;
+  body.querySelector(".card-desc").textContent = g.desc;
+  body.querySelector(".meta-size").textContent = formatBytes(g.size);
+  body.querySelector(".meta-date").textContent = new Date(g.added).toLocaleDateString(undefined,{month:"short",day:"numeric"});
+  body.querySelector(".btn-download").addEventListener("click", ()=> downloadGame(g));
+  body.querySelector(".btn-remove").addEventListener("click", ()=> removeGame(g.id));
+  card.appendChild(body);
+
+  requestAnimationFrame(()=>{
+    const canvas = document.createElement("canvas");
+    canvas.width = 320; canvas.height = 200;
+    renderArtToCanvas(canvas, g.artSeed, g.ext);
+    art.insertBefore(canvas, genWrap);
+    art.removeChild(genWrap);
+  });
+
+  addTiltHandlers(card);
+  card.setAttribute('tabindex','0');
+  card.setAttribute('role','article');
+  return card;
+}
+
+async function downloadGame(g){ try{ const db = await openDB(); const tx = db.transaction('fileblobs','readonly'); const req = tx.objectStore('fileblobs').get(g.id); const blob = await new Promise((res,rej)=>{ req.onsuccess = ()=> res(req.result); req.onerror = ()=> rej(req.error); }); if(!blob){ showToast('File not available locally.', true); return; } const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = g.fileName; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url); showToast(`Downloading ${g.fileName}`); }catch(err){ console.error(err); showToast('Download failed.', true); } }
+
+async function removeGame(id){ const g = vault.find(v=>v.id===id); if(!g) return; if(!confirm(`Remove "${g.title}" from the vault? This can't be undone.`)) return; try{ await removeFromDB(id); vault = vault.filter(v=>v.id!==id); renderGrid(); updateNavCount(); showToast('Removed from vault.'); }catch(err){ console.error(err); showToast('Failed to remove entry.', true); } }
+
+function updateNavCount(){ const n = vault.length; $("#navCount").textContent = `${n} game${n===1?"":"s"} stored`; }
+
+function initFilterUI(){ $$(".filter-chip").forEach(chip=>{ chip.addEventListener("click", ()=>{ $$(".filter-chip").forEach(c=>c.classList.remove("active")); chip.classList.add("active"); activeFilter = chip.dataset.filter; renderGrid(); }); }); $("#searchInput").addEventListener("input", (e)=>{ searchTerm = e.target.value.trim().toLowerCase(); renderGrid(); }); }
+
+/* 3D tilt handlers (pointer-based, respects reduced-motion) */
+function addTiltHandlers(el){
+  if(window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  let rect = null;
+  let raf = null;
+  const onPointerMove = (e)=>{
+    if(!rect) rect = el.getBoundingClientRect();
+    const px = (e.clientX - rect.left) / rect.width - 0.5;
+    const py = (e.clientY - rect.top) / rect.height - 0.5;
+    const rx = (-py) * 10; // rotateX
+    const ry = (px) * 10; // rotateY
+    const tz = 12; // translateZ for pop
+    if(raf) cancelAnimationFrame(raf);
+    raf = requestAnimationFrame(()=>{
+      el.style.transform = `perspective(900px) rotateX(${rx}deg) rotateY(${ry}deg) translateZ(${tz}px)`;
+    });
+  };
+  const onPointerLeave = ()=>{ if(raf) cancelAnimationFrame(raf); el.style.transform = ''; rect = null; };
+  el.addEventListener('pointermove', onPointerMove);
+  el.addEventListener('pointerleave', onPointerLeave);
+  el.addEventListener('pointerdown', ()=> el.style.transition = 'transform 0.12s ease');
+  el.addEventListener('pointerup', ()=> el.style.transition = 'transform 0.18s cubic-bezier(.2,.8,.2,1)');
+}
+
+async function init(){ try{ vault = await loadAllFromDB(); }catch(err){ console.error('Failed to load vault:', err); vault = []; } initUploadUI(); initFilterUI(); renderGrid(); updateNavCount(); }
+
+document.addEventListener('DOMContentLoaded', init);
+
+</script>
+</body>
+</html>
